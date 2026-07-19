@@ -4,11 +4,12 @@
 
 **Real-time Mine Safety Monitoring Platform**
 
-<img src="https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python"> <img src="https://img.shields.io/badge/Django-5.2-092E20?style=for-the-badge&logo=django&logoColor=white" alt="Django"> <img src="https://img.shields.io/badge/Vue-3.5-4FC08D?style=for-the-badge&logo=vuedotjs&logoColor=white" alt="Vue"> <img src="https://img.shields.io/badge/YOLOv11-8.4-2196F3?style=for-the-badge" alt="YOLOv11"> <img src="https://img.shields.io/badge/PyTorch-2.13-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white" alt="PyTorch">
-
-<img src="https://img.shields.io/badge/uv-0.11-A86BDA?style=for-the-badge" alt="uv"> <img src="https://img.shields.io/badge/Vite-8.0-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite"> <img src="https://img.shields.io/badge/Pinia-3.0-FFC107?style=for-the-badge" alt="Pinia"> <img src="https://img.shields.io/badge/DRF-3.17-FF6C37?style=for-the-badge" alt="DRF"> <img src="https://img.shields.io/badge/SimpleJWT-5.5-E91E63?style=for-the-badge" alt="SimpleJWT"> <img src="https://img.shields.io/badge/Channels-4.3-00BCD4?style=for-the-badge" alt="Channels">
-
-<img src="https://img.shields.io/badge/License-MIT-F5A623?style=for-the-badge" alt="License"> <img src="https://img.shields.io/badge/Platform-macOS_%7C_Linux-lightgrey?style=for-the-badge" alt="Platform">
+<img src="https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python"> 
+<img src="https://img.shields.io/badge/Django-5.2-092E20?style=for-the-badge&logo=django&logoColor=white" alt="Django">
+<img src="https://img.shields.io/badge/Vue-3.5-4FC08D?style=for-the-badge&logo=vuedotjs&logoColor=white" alt="Vue">
+<img src="https://img.shields.io/badge/Vite-8.0-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite"> 
+<img src="https://img.shields.io/badge/DRF-3.17-FF6C37?style=for-the-badge" alt="DRF"> 
+<img src="https://img.shields.io/badge/License-MIT-F5A623?style=for-the-badge" alt="License"> 
 
 **[中文文档](README.zh.md)**
 
