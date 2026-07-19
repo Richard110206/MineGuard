@@ -4,21 +4,11 @@
 
 **矿井安全监控平台 — 基于 YOLOv11 的实时安全行为识别与检测系统**
 
-[![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)](https://python.org)
-[![Django](https://img.shields.io/badge/Django-5.2-092E20?style=flat-square&logo=django&logoColor=white)](https://djangoproject.com)
-[![Vue](https://img.shields.io/badge/Vue-3.5-4FC08D?style=flat-square&logo=vuedotjs&logoColor=white)](https://vuejs.org)
-[![YOLOv11](https://img.shields.io/badge/YOLOv11-8.4-2196F3?style=flat-square)](https://ultralytics.com)
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.13-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)](https://pytorch.org)
+<img src="https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python"> <img src="https://img.shields.io/badge/Django-5.2-092E20?style=for-the-badge&logo=django&logoColor=white" alt="Django"> <img src="https://img.shields.io/badge/Vue-3.5-4FC08D?style=for-the-badge&logo=vuedotjs&logoColor=white" alt="Vue"> <img src="https://img.shields.io/badge/YOLOv11-8.4-2196F3?style=for-the-badge" alt="YOLOv11"> <img src="https://img.shields.io/badge/PyTorch-2.13-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white" alt="PyTorch">
 
-[![uv](https://img.shields.io/badge/uv-0.11-A86BDA?style=flat-square)](https://docs.astral.sh/uv/)
-[![Vite](https://img.shields.io/badge/Vite-8.0-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev)
-[![Pinia](https://img.shields.io/badge/Pinia-3.0-FFC107?style=flat-square)](https://pinia.vuejs.org)
-[![DRF](https://img.shields.io/badge/DRF-3.17-FF6C37?style=flat-square)](https://www.django-rest-framework.org)
-[![SimpleJWT](https://img.shields.io/badge/JWT-5.5-E91E63?style=flat-square)](https://django-rest-framework-simplejwt.readthedocs.io)
-[![Channels](https://img.shields.io/badge/Channels-4.3-00BCD4?style=flat-square)](https://channels.readthedocs.io)
+<img src="https://img.shields.io/badge/uv-0.11-A86BDA?style=for-the-badge" alt="uv"> <img src="https://img.shields.io/badge/Vite-8.0-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite"> <img src="https://img.shields.io/badge/Pinia-3.0-FFC107?style=for-the-badge" alt="Pinia"> <img src="https://img.shields.io/badge/DRF-3.17-FF6C37?style=for-the-badge" alt="DRF"> <img src="https://img.shields.io/badge/SimpleJWT-5.5-E91E63?style=for-the-badge" alt="SimpleJWT"> <img src="https://img.shields.io/badge/Channels-4.3-00BCD4?style=for-the-badge" alt="Channels">
 
-[![License](https://img.shields.io/badge/License-MIT-F5A623?style=flat-square)](LICENSE)
-[![Platform](https://img.shields.io/badge/Platform-macOS%20|%20Linux-lightgrey?style=flat-square)]()
+<img src="https://img.shields.io/badge/License-MIT-F5A623?style=for-the-badge" alt="License"> <img src="https://img.shields.io/badge/Platform-macOS_%7C_Linux-lightgrey?style=for-the-badge" alt="Platform">
 
 **[English](README.md)**
 
@@ -76,60 +66,6 @@ MineGuard 是一套为**矿井环境**设计的实时安全监控平台。系统
 | WS 重连 | 指数退避策略 | 最大 10 次重试，上限 30 秒 |
 | 摄像头重连 | OpenCV | 连续 30 帧失败后自动重连 |
 | 认证链路 | SimpleJWT + Axios | 请求/响应拦截器管道 |
-
----
-
-## 🏗️ 系统架构
-
-```
-┌───────────────────────────────────────────────────────────────────┐
-│                     前端 · Vue 3 + Vite                             │
-│                                                                    │
-│  ┌───────────┐  ┌───────────────┐  ┌───────────────────────────┐ │
-│  │ 登录页面   │  │ 检测仪表盘    │  │ 统计图表 / 数据表格      │ │
-│  └─────┬─────┘  └──────┬────────┘  └───────────┬───────────────┘ │
-│        │               │                        │                  │
-│  ┌─────┴───────────────┴────────────────────────┴────────────┐ │
-│  │  Pinia 状态管理    Axios HTTP 客户端   WebSocket 客户端     │ │
-│  │  auth · stream ·   JWT 拦截器          自动重连           │ │
-│  │  statistics ·      401 自动跳转                            │ │
-│  │  screenshots                                                  │ │
-│  └─────────┬──────────────────┬──────────────────┬──────────────┘ │
-└────────────┼──────────────────┼──────────────────┼────────────────┘
-             │ HTTP (REST)      │ WebSocket (ws://)
-             ▼                  ▼
-┌───────────────────────────────────────────────────────────────────┐
-│                   后端 · Django 5.2 + Daphne ASGI                   │
-│                                                                    │
-│  ┌──────────────┐  ┌────────────────┐  ┌───────────────────────┐ │
-│  │  accounts    │  │  detection     │  │  Channels             │ │
-│  │  JWT 认证    │  │  REST API      │  │  StreamConsumer       │ │
-│  │  注册/登录    │  │  流控/截图     │  │  group_send("stream")  │ │
-│  │  用户信息     │  │  统计数据      │  │                       │ │
-│  └──────────────┘  └──────┬─────────┘  └───────────┬───────────┘ │
-│                           │                        │              │
-│  ┌────────────────────────┴────────────────────────┴───────────┐ │
-│  │                    服务层（单例模式）                         │ │
-│  │  ┌──────────────┐  ┌──────────────────┐  ┌──────────────┐  │ │
-│  │  │ YOLO 服务    │  │ 视频流服务        │  │ 统计服务     │  │ │
-│  │  │ 模型加载     │  │ 摄像头采集        │  │ 计数器       │  │ │
-│  │  │ 目标推理     │  │ 采集循环          │  │ 累加器       │  │ │
-│  │  │ 线程安全     │  │ JPEG 编码         │  │ FPS 追踪     │  │ │
-│  │  └──────────────┘  │ 线程安全          │  └──────────────┘  │ │
-│  │                    └──────────────────┘                     │ │
-│  └───────────────────────────┬──────────────────────────────────┘ │
-│                              │                                    │
-│  ┌───────────────────────────┴──────────────────────────────────┐ │
-│  │          SQLite3 · 媒体存储 · Django Admin 后台管理             │ │
-│  └─────────────────────────────────────────────────────────────┘ │
-└───────────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
-┌───────────────────────────────────────────────────────────────────┐
-│               摄像头 / 视频源 · OpenCV                               │
-│          摄像头 (索引 0) · RTSP 流 · 视频文件                       │
-└───────────────────────────────────────────────────────────────────┘
-```
 
 ---
 

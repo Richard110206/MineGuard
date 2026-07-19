@@ -4,21 +4,11 @@
 
 **Real-time Mine Safety Monitoring Platform**
 
-[![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)](https://python.org)
-[![Django](https://img.shields.io/badge/Django-5.2-092E20?style=flat-square&logo=django&logoColor=white)](https://djangoproject.com)
-[![Vue](https://img.shields.io/badge/Vue-3.5-4FC08D?style=flat-square&logo=vuedotjs&logoColor=white)](https://vuejs.org)
-[![YOLOv11](https://img.shields.io/badge/YOLOv11-8.4-2196F3?style=flat-square)](https://ultralytics.com)
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.13-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)](https://pytorch.org)
+<img src="https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python"> <img src="https://img.shields.io/badge/Django-5.2-092E20?style=for-the-badge&logo=django&logoColor=white" alt="Django"> <img src="https://img.shields.io/badge/Vue-3.5-4FC08D?style=for-the-badge&logo=vuedotjs&logoColor=white" alt="Vue"> <img src="https://img.shields.io/badge/YOLOv11-8.4-2196F3?style=for-the-badge" alt="YOLOv11"> <img src="https://img.shields.io/badge/PyTorch-2.13-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white" alt="PyTorch">
 
-[![uv](https://img.shields.io/badge/uv-0.11-A86BDA?style=flat-square)](https://docs.astral.sh/uv/)
-[![Vite](https://img.shields.io/badge/Vite-8.0-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev)
-[![Pinia](https://img.shields.io/badge/Pinia-3.0-FFC107?style=flat-square)](https://pinia.vuejs.org)
-[![DRF](https://img.shields.io/badge/DRF-3.17-FF6C37?style=flat-square)](https://www.django-rest-framework.org)
-[![SimpleJWT](https://img.shields.io/badge/JWT-5.5-E91E63?style=flat-square)](https://django-rest-framework-simplejwt.readthedocs.io)
-[![Channels](https://img.shields.io/badge/Channels-4.3-00BCD4?style=flat-square)](https://channels.readthedocs.io)
+<img src="https://img.shields.io/badge/uv-0.11-A86BDA?style=for-the-badge" alt="uv"> <img src="https://img.shields.io/badge/Vite-8.0-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite"> <img src="https://img.shields.io/badge/Pinia-3.0-FFC107?style=for-the-badge" alt="Pinia"> <img src="https://img.shields.io/badge/DRF-3.17-FF6C37?style=for-the-badge" alt="DRF"> <img src="https://img.shields.io/badge/SimpleJWT-5.5-E91E63?style=for-the-badge" alt="SimpleJWT"> <img src="https://img.shields.io/badge/Channels-4.3-00BCD4?style=for-the-badge" alt="Channels">
 
-[![License](https://img.shields.io/badge/License-MIT-F5A623?style=flat-square)](LICENSE)
-[![Platform](https://img.shields.io/badge/Platform-macOS%20|%20Linux-lightgrey?style=flat-square)]()
+<img src="https://img.shields.io/badge/License-MIT-F5A623?style=for-the-badge" alt="License"> <img src="https://img.shields.io/badge/Platform-macOS_%7C_Linux-lightgrey?style=for-the-badge" alt="Platform">
 
 **[中文文档](README.zh.md)**
 
@@ -76,60 +66,6 @@ The system features a **dark-themed tactical dashboard** inspired by surveillanc
 | WS Reconnect | Exponential Backoff | Max 10 retries, 30s ceiling |
 | Camera Reconnect | OpenCV | Auto-reconnect after 30 consecutive failures |
 | Auth Flow | SimpleJWT + Axios | Request/response interceptor pipeline |
-
----
-
-## 🏗️ Architecture
-
-```
-┌───────────────────────────────────────────────────────────────────┐
-│                     Frontend · Vue 3 + Vite                         │
-│                                                                    │
-│  ┌───────────┐  ┌───────────────┐  ┌───────────────────────────┐ │
-│  │ LoginView  │  │ DetectionView │  │ StatsDashboard / Charts   │ │
-│  └─────┬─────┘  └──────┬────────┘  └───────────┬───────────────┘ │
-│        │               │                        │                  │
-│  ┌─────┴───────────────┴────────────────────────┴────────────┐ │
-│  │  Pinia Stores        Axios Client         WebSocket Client   │ │
-│  │  auth · stream ·     JWT interceptor      auto-reconnect    │ │
-│  │  statistics ·        401 redirect                           │ │
-│  │  screenshots                                                │ │
-│  └─────────┬──────────────────┬──────────────────┬──────────────┘ │
-└────────────┼──────────────────┼──────────────────┼────────────────┘
-             │ HTTP (REST)      │ WebSocket (ws://)
-             ▼                  ▼
-┌───────────────────────────────────────────────────────────────────┐
-│                   Backend · Django 5.2 + Daphne ASGI              │
-│                                                                    │
-│  ┌──────────────┐  ┌────────────────┐  ┌───────────────────────┐ │
-│  │  accounts    │  │  detection     │  │  Channels             │ │
-│  │  JWT auth    │  │  REST API      │  │  StreamConsumer       │ │
-│  │  register    │  │  stream ctrl   │  │  group_send("stream")  │ │
-│  │  profile     │  │  screenshots  │  │                       │ │
-│  └──────────────┘  └──────┬─────────┘  └───────────┬───────────┘ │
-│                           │                        │              │
-│  ┌────────────────────────┴────────────────────────┴───────────┐ │
-│  │                  Service Layer (Singletons)                   │ │
-│  │  ┌──────────────┐  ┌──────────────────┐  ┌──────────────┐  │ │
-│  │  │ YOLOService  │  │ StreamService     │  │ StatsService │  │ │
-│  │  │ Model load   │  │ VideoCapture      │  │ Counter      │  │ │
-│  │  │ Inference    │  │ Capture loop      │  │ Accumulators │  │ │
-│  │  │ Thread-safe  │  │ JPEG encode       │  │ FPS tracker  │  │ │
-│  │  └──────────────┘  │ Thread-safe       │  └──────────────┘  │ │
-│  │                    └──────────────────┘                     │ │
-│  └───────────────────────────┬──────────────────────────────────┘ │
-│                              │                                    │
-│  ┌───────────────────────────┴──────────────────────────────────┐ │
-│  │          SQLite3 · Media Storage · Django Admin              │ │
-│  └─────────────────────────────────────────────────────────────┘ │
-└──────────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
-┌───────────────────────────────────────────────────────────────────┐
-│               Camera / Video Source · OpenCV                       │
-│          Webcam (index 0) · RTSP stream · Video file              │
-└───────────────────────────────────────────────────────────────────┘
-```
 
 ---
 
