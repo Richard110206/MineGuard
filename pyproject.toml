@@ -1,0 +1,25 @@
+[project]
+name = "yolo-web"
+version = "0.1.0"
+description = "Real-time YOLOv11 object detection web application"
+requires-python = ">=3.11"
+dependencies = [
+    # Django core
+    "Django>=5.1,<6.0",
+    "djangorestframework>=3.15,<4.0",
+    "django-cors-headers>=4.4,<5.0",
+    # Django Channels (WebSocket)
+    "channels>=4.1,<5.0",
+    "daphne>=4.1,<5.0",
+    # Computer Vision
+    "opencv-python>=4.10,<5.0",
+    "Pillow>=10.4,<11.0",
+    # YOLOv11
+    "ultralytics>=8.3,<9.0",
+    # ASGI
+    "asgiref>=3.8,<4.0",
+    # Authentication
+    "djangorestframework-simplejwt>=5.3,<6.0",
+    # NumPy compatibility
+    "numpy<2",
+]
