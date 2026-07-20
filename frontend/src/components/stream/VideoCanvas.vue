@@ -1,15 +1,26 @@
 <script setup>
-import { onUnmounted, watch } from 'vue'
+import { ref, computed, onUnmounted, watch } from 'vue'
 import { useStreamStore } from '../../stores/stream'
 import { useStatisticsStore } from '../../stores/statistics'
+import { useAlertsStore } from '../../stores/alerts'
 import { StreamWebSocket } from '../../services/websocket'
 import { useCanvas } from '../../composables/useCanvas'
 
 const streamStore = useStreamStore()
 const statsStore = useStatisticsStore()
+const alertsStore = useAlertsStore()
 const { canvasRef, drawFrame } = useCanvas()
 
+const scoreClass = computed(() => {
+  const s = statsStore.safetyScore
+  if (s >= 80) return 'green'
+  if (s >= 50) return 'yellow'
+  return 'red'
+})
+
 let ws = null
+let currentDetections = []
+let currentSafetyScore = 100
 
 function connectWS() {
   if (ws) ws.disconnect()
@@ -18,11 +29,22 @@ function connectWS() {
   ws = new StreamWebSocket(`${protocol}//${window.location.host}/ws/stream/`)
 
   ws.on('onFrame', (msg) => {
-    drawFrame(msg.data)
+    drawFrame(msg.data, currentDetections, currentSafetyScore)
+  })
+
+  ws.on('onDetections', (detections) => {
+    currentDetections = detections
+  })
+
+  ws.on('onAlerts', (alerts) => {
+    alertsStore.addAlerts(alerts)
   })
 
   ws.on('onStats', (stats) => {
     statsStore.updateStats(stats)
+    if (stats.safety_score != null) {
+      currentSafetyScore = stats.safety_score
+    }
   })
 
   ws.on('onOpen', () => {
@@ -39,6 +61,8 @@ function connectWS() {
 
 watch(() => streamStore.isRunning, (running) => {
   if (running && !ws) {
+    currentDetections = []
+    currentSafetyScore = 100
     connectWS()
   } else if (!running && ws) {
     ws.disconnect()
@@ -76,7 +100,7 @@ onUnmounted(() => {
       </div>
     </div>
 
-    <!-- Recording-style info bar -->
+    <!-- Info bar -->
     <div class="canvas-info-bar" v-if="streamStore.isRunning">
       <div class="info-left">
         <span class="rec-dot" />
@@ -87,9 +111,10 @@ onUnmounted(() => {
         <span class="info-sep">·</span>
         <span class="info-value">{{ statsStore.fps }} FPS</span>
         <span class="info-sep">·</span>
-        <span class="info-value">{{ statsStore.totalObjects }} objects</span>
+        <span class="info-value person-count">{{ statsStore.personCount }} workers</span>
       </div>
       <div class="info-right">
+        <span class="score-badge" :class="scoreClass">{{ statsStore.safetyScore }}</span>
         <span class="info-dim">{{ statsStore.elapsedSeconds }}s</span>
       </div>
     </div>
@@ -122,7 +147,6 @@ onUnmounted(() => {
   border-color: var(--border-active);
 }
 
-/* Corner brackets */
 .corner {
   position: absolute;
   width: 20px;
@@ -199,7 +223,6 @@ onUnmounted(() => {
   letter-spacing: 0.5px;
 }
 
-/* Info bar */
 .canvas-info-bar {
   display: flex;
   align-items: center;
@@ -250,9 +273,47 @@ onUnmounted(() => {
   font-variant-numeric: tabular-nums;
 }
 
+.person-count {
+  color: var(--cyan);
+  font-weight: 600;
+}
+
 .info-sep {
   color: var(--text-muted);
   opacity: 0.3;
   font-size: 10px;
+}
+
+.info-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.score-badge {
+  font-size: 12px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid;
+}
+
+.score-badge.green {
+  color: var(--green);
+  border-color: var(--green-dim);
+  background: var(--green-glow);
+}
+
+.score-badge.yellow {
+  color: var(--amber);
+  border-color: var(--amber-dim);
+  background: var(--amber-glow);
+}
+
+.score-badge.red {
+  color: var(--red);
+  border-color: var(--red-dim);
+  background: var(--red-glow);
 }
 </style>

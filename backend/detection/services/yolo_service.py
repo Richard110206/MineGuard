@@ -66,6 +66,31 @@ class YOLOService:
 
         return annotated_frame, detections
 
+    def detect_raw(
+        self,
+        frame: np.ndarray,
+        model_name: str = "yolo11n",
+        confidence: float = 0.25,
+    ) -> tuple[np.ndarray, list[dict]]:
+        """Run detection without annotation — returns raw frame + detections.
+
+        Returns:
+            (raw_frame, detections_list)
+        """
+        model = self.get_model(model_name)
+        results = model(frame, conf=confidence, verbose=False)
+
+        detections = [
+            {
+                "class": results[0].names[int(box.cls)],
+                "confidence": round(float(box.conf), 3),
+                "bbox": [round(x, 1) for x in box.xyxy.tolist()[0]],
+            }
+            for box in results[0].boxes
+        ]
+
+        return frame, detections
+
     def available_models(self) -> list[str]:
         """Predefined models + any .pt files found in models/ directory."""
         models = ["yolo11n", "yolo11s", "yolo11m", "yolo11l", "yolo11x"]

@@ -2,10 +2,13 @@ import base64
 import logging
 import threading
 import time
+import uuid
+from datetime import timezone
 from typing import Optional
 
 import cv2
 
+from .safety_service import safety_service
 from .statistics_service import stats_service
 from .yolo_service import yolo_service
 
@@ -63,6 +66,7 @@ class StreamService:
             self._cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))
 
             stats_service.reset()
+            safety_service.reset()
             self._running = True
             self._frame_count = 0
             self._thread = threading.Thread(target=self._capture_loop, daemon=True)
@@ -131,7 +135,7 @@ class StreamService:
             infer_frame = self._resize_for_inference(frame)
 
             try:
-                annotated, detections = yolo_service.detect(
+                raw_frame, detections = yolo_service.detect_raw(
                     infer_frame, self._model_name, self._confidence
                 )
             except RuntimeError as e:
@@ -143,21 +147,49 @@ class StreamService:
 
             stats_service.update(detections)
 
+            # Evaluate safety rules
+            violations, safety_score = safety_service.evaluate(detections)
+            person_count = sum(
+                1 for d in detections if d["class"].lower() == "person"
+            )
+            stats_service.update_safety(person_count, safety_score)
+
+            for v in violations:
+                stats_service.record_violation(v["type"])
+
+            # Save annotated frame for screenshots (use original detect with boxes)
+            try:
+                _, _ = yolo_service.detect(
+                    infer_frame, self._model_name, self._confidence
+                )
+            except Exception:
+                pass
+
+            # Encode raw frame (no boxes) for frontend rendering
             _, jpeg = cv2.imencode(
-                ".jpg", annotated, [cv2.IMWRITE_JPEG_QUALITY, JPEG_QUALITY]
+                ".jpg", raw_frame, [cv2.IMWRITE_JPEG_QUALITY, JPEG_QUALITY]
             )
             jpeg_bytes = jpeg.tobytes()
             self._current_frame_jpeg = jpeg_bytes
 
             include_stats = self._frame_count % STATS_INTERVAL == 1
-            self._broadcast_frame(jpeg_bytes, include_stats)
+            self._broadcast_frame(
+                jpeg_bytes, detections, violations, safety_score, include_stats
+            )
 
             elapsed = time.time() - loop_start
             sleep_time = frame_interval - elapsed
             if sleep_time > 0:
                 time.sleep(sleep_time)
 
-    def _broadcast_frame(self, jpeg_bytes: bytes, include_stats: bool = False) -> None:
+    def _broadcast_frame(
+        self,
+        jpeg_bytes: bytes,
+        detections: list[dict],
+        violations: list[dict],
+        safety_score: int,
+        include_stats: bool = False,
+    ) -> None:
         try:
             from asgiref.sync import async_to_sync
             from channels.layers import get_channel_layer
@@ -167,7 +199,14 @@ class StreamService:
                 return
 
             frame_b64 = base64.b64encode(jpeg_bytes).decode("utf-8")
-            message: dict = {"type": "stream_frame", "frame": frame_b64}
+            message: dict = {
+                "type": "stream_frame",
+                "frame": frame_b64,
+                "detections": detections,
+                "safety_score": safety_score,
+            }
+            if violations:
+                message["alerts"] = violations
             if include_stats:
                 message["stats"] = stats_service.get_snapshot()
 

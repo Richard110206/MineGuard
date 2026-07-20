@@ -1,12 +1,22 @@
 <script setup>
 import { useStreamStore } from '../../stores/stream'
 import { useAuthStore } from '../../stores/auth'
+import { useStatisticsStore } from '../../stores/statistics'
+import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import StreamStatus from '../stream/StreamStatus.vue'
 
 const streamStore = useStreamStore()
 const authStore = useAuthStore()
+const statsStore = useStatisticsStore()
 const router = useRouter()
+
+const headerScoreClass = computed(() => {
+  const s = statsStore.safetyScore
+  if (s >= 80) return 'score-green'
+  if (s >= 50) return 'score-yellow'
+  return 'score-red'
+})
 
 function handleLogout() {
   authStore.logout()
@@ -33,18 +43,23 @@ function handleLogout() {
     </div>
     <div class="header-center">
       <div class="header-tag">
+        <span class="tag-dim">WORKERS</span>
+        <span class="tag-value">{{ statsStore.personCount }}</span>
+      </div>
+      <div class="header-sep" />
+      <div class="header-tag">
+        <span class="tag-dim">SCORE</span>
+        <span class="tag-value score" :class="headerScoreClass">{{ statsStore.safetyScore }}</span>
+      </div>
+      <div class="header-sep" />
+      <div class="header-tag">
+        <span class="tag-dim">ALERTS</span>
+        <span class="tag-value" :class="{ 'alert-active': statsStore.totalAlerts > 0 }">{{ statsStore.totalAlerts }}</span>
+      </div>
+      <div class="header-sep" />
+      <div class="header-tag">
         <span class="tag-dim">MODEL</span>
-        <span class="tag-value">{{ streamStore.modelName.toUpperCase() }}</span>
-      </div>
-      <div class="header-sep" />
-      <div class="header-tag">
-        <span class="tag-dim">CONF</span>
-        <span class="tag-value">{{ (streamStore.confidence * 100).toFixed(0) }}%</span>
-      </div>
-      <div class="header-sep" />
-      <div class="header-tag">
-        <span class="tag-dim">SOURCE</span>
-        <span class="tag-value source-tag">{{ streamStore.source }}</span>
+        <span class="tag-value source-tag">{{ streamStore.modelName.toUpperCase() }}</span>
       </div>
     </div>
     <div class="header-right">
@@ -165,6 +180,12 @@ function handleLogout() {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.score-green { color: var(--green); font-weight: 700; }
+.score-yellow { color: var(--amber); font-weight: 700; }
+.score-red { color: var(--red); font-weight: 700; }
+
+.alert-active { color: var(--red); font-weight: 700; }
 
 .header-sep {
   width: 1px;

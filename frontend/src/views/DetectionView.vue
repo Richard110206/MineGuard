@@ -3,7 +3,10 @@ import { onMounted, onUnmounted } from 'vue'
 import AppHeader from '../components/layout/AppHeader.vue'
 import VideoCanvas from '../components/stream/VideoCanvas.vue'
 import StreamControls from '../components/stream/StreamControls.vue'
+import SafetyScoreCard from '../components/safety/SafetyScoreCard.vue'
+import AlertPanel from '../components/safety/AlertPanel.vue'
 import StatsDashboard from '../components/statistics/StatsDashboard.vue'
+import ImageUpload from '../components/safety/ImageUpload.vue'
 import ScreenshotButton from '../components/screenshots/ScreenshotButton.vue'
 import ScreenshotGallery from '../components/screenshots/ScreenshotGallery.vue'
 import { useStreamStore } from '../stores/stream'
@@ -41,8 +44,11 @@ onUnmounted(() => {
       <!-- Right: Sidebar -->
       <aside class="sidebar">
         <div class="sidebar-scroll">
+          <AlertPanel />
+          <SafetyScoreCard />
           <StreamControls />
           <StatsDashboard />
+          <ImageUpload />
         </div>
       </aside>
     </div>
@@ -97,7 +103,7 @@ onUnmounted(() => {
   padding: 10px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .bottom-bar {

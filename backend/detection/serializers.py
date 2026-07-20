@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import Screenshot
+from .models import Screenshot, SafetyAlert, DetectionSession
 
 
 class StreamStartSerializer(serializers.Serializer):
@@ -23,3 +23,29 @@ class ScreenshotSerializer(serializers.ModelSerializer):
     class Meta:
         model = Screenshot
         fields = ["id", "image", "created_at", "detections"]
+
+
+class SafetyAlertSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = SafetyAlert
+        fields = [
+            "id", "timestamp", "alert_type", "severity",
+            "message", "class_name", "confidence",
+            "bbox", "snapshot", "resolved",
+        ]
+        read_only_fields = fields
+
+
+class SafetyAlertResolveSerializer(serializers.Serializer):
+    resolved = serializers.BooleanField(default=True)
+
+
+class DetectionSessionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = DetectionSession
+        fields = [
+            "id", "started_at", "ended_at", "model_name",
+            "source", "confidence", "fps_target",
+            "total_frames", "total_alerts", "max_person_count",
+        ]
+        read_only_fields = fields

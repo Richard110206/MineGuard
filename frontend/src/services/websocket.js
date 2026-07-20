@@ -2,7 +2,14 @@ export class StreamWebSocket {
   constructor(url) {
     this.url = url
     this.ws = null
-    this.callbacks = { onFrame: [], onStats: [], onOpen: [], onClose: [] }
+    this.callbacks = {
+      onFrame: [],
+      onDetections: [],
+      onAlerts: [],
+      onStats: [],
+      onOpen: [],
+      onClose: [],
+    }
     this.reconnectAttempts = 0
     this.maxReconnectAttempts = 10
     this.reconnectTimer = null
@@ -27,6 +34,12 @@ export class StreamWebSocket {
         const msg = JSON.parse(event.data)
         if (msg.type === 'frame') {
           this.callbacks.onFrame.forEach((cb) => cb(msg))
+          if (msg.detections) {
+            this.callbacks.onDetections.forEach((cb) => cb(msg.detections))
+          }
+          if (msg.alerts) {
+            this.callbacks.onAlerts.forEach((cb) => cb(msg.alerts))
+          }
         }
         if (msg.stats) {
           this.callbacks.onStats.forEach((cb) => cb(msg.stats))

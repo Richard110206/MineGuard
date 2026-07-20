@@ -15,7 +15,11 @@ class StreamConsumer(AsyncWebsocketConsumer):
         message = {
             "type": "frame",
             "data": event["frame"],
+            "detections": event.get("detections", []),
+            "safety_score": event.get("safety_score", 100),
         }
+        if "alerts" in event:
+            message["alerts"] = event["alerts"]
         if "stats" in event:
             message["stats"] = event["stats"]
         await self.send(text_data=json.dumps(message))

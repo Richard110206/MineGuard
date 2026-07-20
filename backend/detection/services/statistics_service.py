@@ -19,6 +19,10 @@ class StatisticsService:
         self._per_frame_count: int = 0
         # Confidence bins: map 0.1, 0.2, ..., 1.0 -> count
         self._conf_bins: Counter = Counter()
+        # Safety
+        self._person_count: int = 0
+        self._safety_score: int = 100
+        self._violation_counts: Counter = Counter()
 
     def reset(self) -> None:
         with self._lock:
@@ -29,6 +33,9 @@ class StatisticsService:
             self._per_frame_sum = 0
             self._per_frame_count = 0
             self._conf_bins.clear()
+            self._person_count = 0
+            self._safety_score = 100
+            self._violation_counts.clear()
 
     def update(self, detections: list[dict]) -> None:
         with self._lock:
@@ -58,7 +65,19 @@ class StatisticsService:
                 "class_counts": dict(self._class_counts),
                 "confidence_distribution": dict(sorted(self._conf_bins.items())),
                 "fps": round(self._total_frames / elapsed, 2) if elapsed > 0 else 0,
+                "person_count": self._person_count,
+                "safety_score": self._safety_score,
+                "violation_counts": dict(self._violation_counts),
             }
+
+    def update_safety(self, person_count: int, safety_score: int) -> None:
+        with self._lock:
+            self._person_count = person_count
+            self._safety_score = safety_score
+
+    def record_violation(self, violation_type: str) -> None:
+        with self._lock:
+            self._violation_counts[violation_type] += 1
 
 
 # Module-level singleton

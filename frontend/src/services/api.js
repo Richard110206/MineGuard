@@ -2,7 +2,7 @@ import axios from 'axios'
 
 const api = axios.create({
   baseURL: '/api',
-  timeout: 10000,
+  timeout: 30000,
   headers: { 'Content-Type': 'application/json' },
 })
 
@@ -32,23 +32,52 @@ api.interceptors.response.use(
 )
 
 export default {
+  // Models
   getModels() {
     return api.get('/models/')
   },
+  // Stream
   startStream(data) {
     return api.post('/stream/start/', data)
   },
   stopStream() {
     return api.post('/stream/stop/')
   },
+  // Statistics & Safety
   getStatistics() {
     return api.get('/statistics/')
   },
+  getPersonLimit() {
+    return api.get('/person-limit/')
+  },
+  setPersonLimit(limit) {
+    return api.put('/person-limit/', { person_limit: limit })
+  },
+  // Screenshots
   takeScreenshot() {
     return api.post('/screenshot/')
   },
   getScreenshots() {
     return api.get('/screenshots/')
+  },
+  // Image Detection & Analysis
+  detectImage(formData) {
+    return api.post('/detect/image/', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
+  },
+  analyzeImage(formData) {
+    return api.post('/analyze/image/', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 60000,
+    })
+  },
+  // Alerts
+  getAlerts(params) {
+    return api.get('/alerts/', { params })
+  },
+  resolveAlert(id) {
+    return api.patch(`/alerts/${id}/resolve/`)
   },
   // Auth
   login(data) {
